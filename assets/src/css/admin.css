@@ -1,0 +1,157 @@
+/*
+ * Pixline → Settings (wp-admin). The screen sits in the normal admin shell
+ * (menu, bar and footer are untouched) and has its own UI: a header, rounded
+ * cards, two-column rows, filled fields, a pill switch. Every rule is scoped
+ * under .pixline-admin (a body class Admin\SettingsPage adds), so nothing reaches
+ * the rest of wp-admin. The same file serves any page an add-on puts under the
+ * Pixline menu: its page calls SettingsPage::enqueue_styles(), which adds
+ * the body class too (the admin kit, js/admin-kit.js).
+ *
+ * The tokens are one design system's light values, copied unchanged. The
+ * screen is light only, whatever the admin colour scheme: the schemes recolour
+ * the menu and the bar, not this content. The font is the system stack, so
+ * the screen loads nothing from outside the site.
+ */
+
+.pixline-admin {
+	--pixline-admin-bg: #f7f5f2;
+	--pixline-admin-surface: #ffffff;
+	--pixline-admin-raised: #ffffff;
+	--pixline-admin-line: #dfdcd8;
+	--pixline-admin-line-strong: #c6c1bc;
+	--pixline-admin-field: rgb(126 119 112 / .10);
+	--pixline-admin-field-hover: rgb(126 119 112 / .32);
+	--pixline-admin-fg: #1d1919;
+	--pixline-admin-muted: #5a5651;
+	--pixline-admin-faint: #7e7770;
+	--pixline-admin-accent: #2065f5;
+	--pixline-admin-accent-ink: #2065f5;
+	--pixline-admin-accent-fg: #ffffff;
+	--pixline-admin-accent-soft: #e5edfe;
+	--pixline-admin-warn: #b15223;
+	--pixline-admin-danger: #8e1b34;
+	--pixline-admin-danger-soft: #f8e1e5;
+	--pixline-admin-danger-on-soft: #8e1b34;
+	--pixline-admin-done: #2e7d4f;
+	--pixline-admin-shadow-pop: 0 2px 6px rgb(29 25 25 / .06), 0 18px 48px -12px rgb(29 25 25 / .24);
+	--pixline-admin-shadow-card: 0 1px 2px rgb(29 25 25 / .04);
+	--pixline-admin-shadow-tile: 0 3px 6px -4px #00000036;
+	--pixline-admin-r: 12px;
+	--pixline-admin-r-card: 16px;
+	--pixline-admin-r-field: 9px;
+	--pixline-admin-ease: cubic-bezier(.22, .9, .24, 1);
+	--pixline-admin-font-head: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--pixline-admin-font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--pixline-admin-col: 760px;
+	background: var(--pixline-admin-bg);
+}
+
+.pixline-admin [x-cloak] { display: none !important; }
+
+/* The page: the content column is cream, the admin chrome is not touched. */
+.pixline-admin .pixline-admin-wrap {
+	max-width: var(--pixline-admin-col);
+	margin: 24px auto 120px;
+	padding: 0 20px;
+	color: var(--pixline-admin-fg);
+	font: 400 14px/1.55 var(--pixline-admin-font-body);
+	-webkit-font-smoothing: antialiased;
+}
+.pixline-admin .pixline-admin-wrap *, .pixline-admin .pixline-admin-wrap *::before, .pixline-admin .pixline-admin-wrap *::after { box-sizing: border-box; }
+.pixline-admin .pixline-admin-wrap h2, .pixline-admin .pixline-admin-wrap h3, .pixline-admin .pixline-admin-wrap p { margin: 0; padding: 0; }
+.pixline-admin .pixline-admin-wrap h2, .pixline-admin .pixline-admin-wrap h3 { color: var(--pixline-admin-fg); font-family: var(--pixline-admin-font-head); }
+
+.pixline-admin .pixline-ic { width: var(--pixline-is, 18px); height: var(--pixline-is, 18px); flex: none; display: inline-block; vertical-align: middle; }
+
+/* Header: the mark, the name and what this is; Get Pro and Save on the right. */
+.pixline-admin .pixline-shead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 22px; }
+.pixline-admin .pixline-shead-t { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pixline-admin .pixline-shead h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.pixline-admin .pixline-smark { width: 34px; height: 34px; display: block; flex: none; line-height: 0; }
+.pixline-admin .pixline-smark .pixline-logo { display: block; width: 100%; height: 100%; }
+.pixline-admin .pixline-shead-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media ( min-width: 783px ) { .pixline-admin .pixline-shead-acts { flex: none; flex-wrap: nowrap; } }
+
+/* Cards: a title, then rows of label and help (left) and control (right). */
+.pixline-admin .pixline-scard { background: var(--pixline-admin-surface); border: 1px solid var(--pixline-admin-line); border-radius: var(--pixline-admin-r-card); padding: 6px 22px; margin-bottom: 16px; box-shadow: var(--pixline-admin-shadow-card); }
+.pixline-admin .pixline-scard-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 0 6px; }
+.pixline-admin .pixline-scard-h h3 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.pixline-admin .pixline-scard-intro { color: var(--pixline-admin-muted); font-size: 12.5px; line-height: 1.5; margin-top: 2px; }
+.pixline-admin .pixline-srow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 8px 28px; align-items: start; padding: 16px 0; border-top: 1px solid var(--pixline-admin-line); }
+.pixline-admin .pixline-scard-h + .pixline-srow { border-top: 0; }
+.pixline-admin .pixline-srow-l { min-width: 0; }
+.pixline-admin .pixline-slabel { display: block; font: 600 13.5px/1.35 var(--pixline-admin-font-head); color: var(--pixline-admin-fg); }
+.pixline-admin .pixline-shelp { color: var(--pixline-admin-muted); font-size: 12.5px; line-height: 1.5; margin-top: 3px; }
+.pixline-admin .pixline-srow-c { display: grid; gap: 8px; justify-items: stretch; min-width: 0; }
+.pixline-admin .pixline-serr { font-size: 12.5px; color: var(--pixline-admin-danger-on-soft); background: var(--pixline-admin-danger-soft); border-radius: 8px; padding: 6px 9px; }
+
+/* Fields: filled, borderless. wp-admin styles inputs by type, so these rules
+   are a little more specific than core's. */
+.pixline-admin .pixline-admin-wrap input.pixline-input { width: 100%; min-height: 34px; height: auto; margin: 0; padding: 6px 10px; background: var(--pixline-admin-field); color: var(--pixline-admin-fg); border: 0; border-radius: var(--pixline-admin-r-field); box-shadow: none; font: 500 13.5px/1.4 var(--pixline-admin-font-body); }
+.pixline-admin .pixline-admin-wrap input.pixline-input:hover { box-shadow: inset 0 0 0 1px var(--pixline-admin-field-hover); }
+.pixline-admin .pixline-admin-wrap input.pixline-input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--pixline-admin-accent), 0 0 0 3px var(--pixline-admin-accent-soft); }
+.pixline-admin .pixline-admin-wrap input.pixline-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--pixline-admin-danger); }
+.pixline-admin .pixline-unit { display: flex; align-items: center; gap: 8px; color: var(--pixline-admin-muted); font-size: 13px; }
+.pixline-admin .pixline-admin-wrap .pixline-unit input.pixline-input { width: 88px; flex: none; text-align: end; }
+.pixline-admin .pixline-admin-wrap input[type="number"].pixline-input { -moz-appearance: textfield; appearance: textfield; }
+.pixline-admin .pixline-admin-wrap input[type="number"].pixline-input::-webkit-inner-spin-button, .pixline-admin .pixline-admin-wrap input[type="number"].pixline-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* The switch: a real checkbox laid over a drawn pill. */
+.pixline-admin .pixline-switch { position: relative; display: block; width: 40px; height: 24px; justify-self: start; }
+.pixline-admin .pixline-admin-wrap .pixline-switch input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.pixline-admin .pixline-admin-wrap .pixline-switch input[type="checkbox"]::before { content: none; }
+.pixline-admin .pixline-switch__track { position: absolute; inset: 0; border-radius: 12px; background: var(--pixline-admin-line-strong); transition: background-color .2s; }
+.pixline-admin .pixline-switch__track::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .2s var(--pixline-admin-ease); }
+.pixline-admin .pixline-switch input:checked + .pixline-switch__track { background: var(--pixline-admin-accent); }
+.pixline-admin .pixline-switch input:checked + .pixline-switch__track::after { transform: translateX( 16px ); }
+.pixline-admin .pixline-switch input:focus-visible + .pixline-switch__track { outline: 2px solid var(--pixline-admin-accent); outline-offset: 2px; }
+[dir="rtl"] .pixline-admin .pixline-switch input:checked + .pixline-switch__track::after { transform: translateX( -16px ); }
+
+/* Buttons. */
+.pixline-admin .pixline-admin-wrap .pixline-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-height: 0; padding: 0 13px; margin: 0; border-radius: var(--pixline-admin-r-field); border: 0; background: var(--pixline-admin-field); color: var(--pixline-admin-fg); font: 500 13px/1 var(--pixline-admin-font-head); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.pixline-admin .pixline-admin-wrap .pixline-btn:hover { box-shadow: inset 0 0 0 1px var(--pixline-admin-field-hover); color: var(--pixline-admin-fg); }
+.pixline-admin .pixline-admin-wrap .pixline-btn:focus { box-shadow: 0 0 0 3px var(--pixline-admin-accent-soft); outline: none; }
+.pixline-admin .pixline-admin-wrap .pixline-btn:focus-visible { outline: 2px solid var(--pixline-admin-accent); outline-offset: 2px; }
+.pixline-admin .pixline-admin-wrap .pixline-btn.pixline-primary { background: var(--pixline-admin-accent); color: var(--pixline-admin-accent-fg); }
+.pixline-admin .pixline-admin-wrap .pixline-btn.pixline-primary:hover { box-shadow: none; filter: brightness(1.08); color: var(--pixline-admin-accent-fg); }
+.pixline-admin .pixline-admin-wrap .pixline-btn.pixline-ghost { background: transparent; color: var(--pixline-admin-muted); }
+.pixline-admin .pixline-admin-wrap .pixline-btn.pixline-ghost:hover { background: var(--pixline-admin-field); color: var(--pixline-admin-fg); box-shadow: none; }
+.pixline-admin .pixline-admin-wrap .pixline-btn[disabled] { opacity: .6; cursor: default; }
+
+/* Get Pro: outlined in the Pro gradient, the sparkle filled with it. */
+.pixline-admin .pixline-pro-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.pixline-admin .pixline-admin-wrap .pixline-pro-btn { border: 1.5px solid transparent; background: linear-gradient(var(--pixline-admin-surface), var(--pixline-admin-surface)) padding-box, linear-gradient(100deg, #f08a3c, #e0559a 40%, #8b6cf0 72%, #2065f5) border-box; box-shadow: 0 1px 2px rgb(29 25 25 / .06), 0 4px 14px -8px rgb(224 85 154 / .55); transition: box-shadow .15s ease; }
+.pixline-admin .pixline-admin-wrap .pixline-pro-btn:hover { box-shadow: 0 1px 2px rgb(29 25 25 / .06), 0 6px 18px -8px rgb(139 108 240 / .7); filter: none; }
+.pixline-admin .pixline-pro-crown .pixline-ic { fill: url(#pixline-pro-grad); }
+
+/* The notice: a toast at the bottom of the window, in a live region. The admin
+   kit puts it straight under .pixline-admin, outside the page's wrapper, so it
+   carries what it would inherit from the wrapper (box-sizing, font smoothing) and
+   its close button is not scoped to the wrapper. */
+.pixline-admin .pixline-toasts, .pixline-admin .pixline-toasts *, .pixline-admin .pixline-toasts *::before, .pixline-admin .pixline-toasts *::after { box-sizing: border-box; }
+.pixline-admin .pixline-toasts { position: fixed; z-index: 100000; inset-inline: 16px; bottom: 24px; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.pixline-admin .pixline-toasts:empty { display: none; }
+.pixline-admin .pixline-toast { display: flex; gap: 10px; align-items: flex-start; background: var(--pixline-admin-fg); color: var(--pixline-admin-bg); padding: 10px 14px; border-radius: 10px; font: 500 13px/1.4 var(--pixline-admin-font-head); box-shadow: var(--pixline-admin-shadow-pop); max-width: min(520px, calc(100vw - 32px)); pointer-events: auto; }
+.pixline-admin .pixline-toast .pixline-ic { --pixline-is: 16px; margin-top: 1px; }
+.pixline-admin .pixline-toast ul { margin: 4px 0 0; padding: 0; list-style: none; font-weight: 400; }
+.pixline-admin .pixline-toast--error .pixline-ic { color: #ff9aa8; }
+.pixline-admin .pixline-toast--success .pixline-ic { color: #6fcf8f; }
+.pixline-admin .pixline-toast--info .pixline-ic { color: #8fb0ff; }
+.pixline-admin .pixline-toasts .pixline-toast__x { margin: -2px -6px -2px 4px; padding: 0; width: 24px; height: 24px; display: grid; place-items: center; flex: none; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; opacity: .8; }
+.pixline-admin .pixline-toasts .pixline-toast__x:hover, .pixline-admin .pixline-toasts .pixline-toast__x:focus-visible { opacity: 1; background: rgb(255 255 255 / .16); }
+.pixline-admin .pixline-toasts .pixline-toast__x:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media ( prefers-reduced-motion: no-preference ) {
+	.pixline-admin .pixline-toast { animation: pixline-toast-in .32s var(--pixline-admin-ease) backwards; }
+	@keyframes pixline-toast-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+}
+
+/* Phones and narrow windows: the header wraps, each control sits under its label. */
+@media ( max-width: 782px ) {
+	.pixline-admin .pixline-admin-wrap { margin-top: 12px; padding: 0 4px; }
+	.pixline-admin .pixline-shead { flex-wrap: wrap; }
+	.pixline-admin .pixline-srow { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.pixline-admin .pixline-switch__track, .pixline-admin .pixline-switch__track::after, .pixline-admin .pixline-pro-btn { transition: none; }
+}
