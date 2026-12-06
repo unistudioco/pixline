@@ -308,6 +308,12 @@ export function numberValue( r, text ) {
 	let v = n;
 	if ( '' !== v && Number.isFinite( Number( r.min ) ) ) v = Math.max( Number( r.min ), v );
 	if ( '' !== v && Number.isFinite( Number( r.max ) ) ) v = Math.min( Number( r.max ), v );
-	if ( r.slider ) return Object.assign( {}, r.value || {}, { unit: ( r.value && r.value.unit ) || r.unit || 'px', size: v } );
+	if ( r.slider ) {
+		// A plain copy: `r.value` comes from the panel's Alpine state, and its
+		// nested `sizes: []` would be written as an Alpine proxy, which
+		// Elementor's structuredClone() refuses, breaking every later write.
+		const was = r.value && 'object' === typeof r.value ? JSON.parse( JSON.stringify( r.value ) ) : {};
+		return Object.assign( was, { unit: was.unit || r.unit || 'px', size: v } );
+	}
 	return v;
 }

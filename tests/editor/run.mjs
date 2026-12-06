@@ -400,6 +400,32 @@ test( 'Edit: a typed Duration is written to the element', async () => {
 	await shot( 'panel-edit', '.pixline-panel' );
 } );
 
+test( 'Edit: a slider writes a plain value; the element takes the next write too', async () => {
+	// Elementor's slider value carries `sizes: []`. Copied from the panel's
+	// Alpine state it was a proxy that structuredClone() refused, and every
+	// later write to the element failed (owner, 2026-12-06).
+	await setSettings( BTN, { pixline_loop_on: 'yes', pixline_loop: 'pulse', pixline_loop_amount: { unit: 'px', size: 5, sizes: [] } } );
+	await openPanel( BTN, 'loop' );
+	const strength = page.locator( '.pixline-panel__row', { hasText: 'Strength' } ).locator( 'input[type=text]' ).first();
+	await strength.fill( '7' );
+	await strength.press( 'Enter' );
+	await until( ( i ) => 7 === Number( elementor.getContainer( i ).settings.get( 'pixline_loop_amount' )?.size ), 'Strength 7', BTN );
+	const clean = await page.evaluate( ( i ) => {
+		try {
+			structuredClone( elementor.getContainer( i ).settings.get( 'pixline_loop_amount' ) );
+			return true;
+		} catch ( e ) {
+			return false;
+		}
+	}, BTN );
+	ok( clean, 'the slider value is plain (structuredClone takes it)' );
+	const cycle = page.locator( '.pixline-panel__row', { hasText: 'Cycle' } ).locator( 'input[type=text]' ).first();
+	await cycle.fill( '2.5' );
+	await cycle.press( 'Enter' );
+	await until( ( i ) => 2.5 === Number( elementor.getContainer( i ).settings.get( 'pixline_loop_duration' ) ), 'the next write: Cycle 2.5', BTN );
+	await setSettings( BTN, { pixline_loop_on: '', pixline_loop: '', pixline_loop_amount: { unit: 'px', size: 5, sizes: [] }, pixline_loop_duration: '' } );
+} );
+
 test( 'Edit: Text Effects switches the entrance to Split Text with a stagger; Stagger opens its own controls', async () => {
 	await openPanel( HEAD, 'appear' );
 	const row = page.locator( '.pixline-panel__row', { hasText: 'Text Effects' } );
