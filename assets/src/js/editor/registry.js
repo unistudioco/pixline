@@ -36,6 +36,10 @@
  *       def: { type, row( c, name, control ), template }   a row type of its own
  *            (Alpine markup for `r`, shown when `r.type === type`), or
  *            { label, optionLabels }                       the panel's words for a row
+ *            { placeholder }   a number or text row's placeholder: text, or
+ *                              ( c, name, control ) => text (Pro's Customize shows the
+ *                              preset's own value in an empty field); else the control's.
+ *                              A def with only a placeholder changes nothing else of the row.
  *       A name starting with '@' is a row with no control (row() returns it or null).
  *   registerRoute( prefix, { set( c, name, value ), setNumber( c, name, value ) } )
  *                                     writes for rows named `prefix…` (rows with no control)
@@ -183,12 +187,23 @@ export function registerField( match, def = {} ) {
 	if ( def.template ) late( `the row type "${ def.type }"` );
 }
 
+/** A def that only gives a placeholder: it leaves the row's other parts to the rest. */
+const onlyPlaceholder = ( def ) => Object.keys( def ).every( ( k ) => 'placeholder' === k );
+
 /** The registered field for a row, the last registered first. */
 export function fieldFor( name, control ) {
 	for ( let i = fields.length - 1; i >= 0; i-- ) {
-		if ( fields[ i ].match( name, control ) ) return fields[ i ].def;
+		if ( ! onlyPlaceholder( fields[ i ].def ) && fields[ i ].match( name, control ) ) return fields[ i ].def;
 	}
 	return null;
+}
+
+/** The registered placeholder for a row (text or a function), the last registered first; undefined when none. */
+export function placeholderFor( name, control ) {
+	for ( let i = fields.length - 1; i >= 0; i-- ) {
+		if ( undefined !== fields[ i ].def.placeholder && fields[ i ].match( name, control ) ) return fields[ i ].def.placeholder;
+	}
+	return undefined;
 }
 
 /** The row types with markup of their own. */

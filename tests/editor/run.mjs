@@ -1456,6 +1456,29 @@ test( 'Seams for Pro (N-18, N-20, N-21): hideRow hides a panel row and gives it 
 	eq( await setting( PLAIN, 'pixline_plays' ), 'every', 'its value is kept' );
 	await page.evaluate( () => window.__hide() );
 	await until( () => [ ...document.querySelectorAll( '.pixline-panel__row' ) ].some( ( r ) => /Plays/i.test( r.textContent ) ), 'the Plays row back' );
+
+	// A row placeholder (Pro's Customize, Q-106 bug 4): an empty number shows it; a def
+	// with only a placeholder leaves the row's label and type alone. Fields can't be
+	// unregistered, so this one answers only while the test's flag is set.
+	const delayInput = () => page.evaluate( () => {
+		const r = [ ...document.querySelectorAll( '.pixline-panel__row' ) ].find( ( x ) => /^\s*Delay/.test( x.textContent ) );
+		const i = r?.querySelector( 'input[type=text]' );
+		return i ? { label: r.querySelector( '.pixline-panel__label' )?.textContent.trim(), value: i.value, placeholder: i.placeholder } : null;
+	} );
+	const plainDelay = await delayInput();
+	await page.evaluate( () => {
+		window.__ph = true;
+		window.pixline.panel.registerField( ( name ) => 'pixline_delay' === name, { placeholder: ( c, name ) => ( window.__ph ? '0.25 ' + c.id.length + name.length : undefined ) } );
+		window.pixline.panel.go( 'list' );
+	} );
+	await panel( 'd.edit( "appear" );' );
+	const withPh = await until( () => {
+		const r = [ ...document.querySelectorAll( '.pixline-panel__row' ) ].find( ( x ) => /^\s*Delay/.test( x.textContent ) );
+		const i = r?.querySelector( 'input[type=text]' );
+		return i && i.placeholder.startsWith( '0.25' ) ? { label: r.querySelector( '.pixline-panel__label' )?.textContent.trim(), value: i.value, placeholder: i.placeholder } : null;
+	}, 'the registered placeholder' );
+	eq( [ withPh.label, withPh.value, withPh.placeholder ], [ plainDelay.label, plainDelay.value, '0.25 713' ], 'the placeholder is the function\'s (it gets the element and the name); label and value unchanged' );
+	await page.evaluate( () => { window.__ph = false; } );
 	await setSettings( PLAIN, { pixline_type: '', pixline_effect: 'fade-up', pixline_plays: 'once' } );
 
 	// N-18: a trigger of an extension's is written, and free does not autoplay it.

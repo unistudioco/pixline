@@ -101,16 +101,16 @@ export function FIELD() {
 	</template>
 	<template x-if="r.type === 'number'">
 		<div class="pixline-panel__ctl">
-			<label class="pixline-panel__fld pixline-panel__fld--input" :class="{ 'pixline-panel__fld--short': r.track }"><input type="text" inputmode="decimal" :aria-label="r.label" :value="r.number ?? ''" @change="setNumber( r, $event.target.value )" @keydown.enter="$event.target.blur()" @keydown.up.prevent="nudge( r, 1, $event )" @keydown.down.prevent="nudge( r, -1, $event )"><span class="pixline-panel__unit" x-text="r.unit"></span></label>
+			<label class="pixline-panel__fld pixline-panel__fld--input" :class="{ 'pixline-panel__fld--short': r.track }"><input type="text" inputmode="decimal" :aria-label="r.label" :value="r.number ?? ''" :placeholder="r.placeholder || ''" @change="setNumber( r, $event.target.value )" @keydown.enter="$event.target.blur()" @keydown.up.prevent="nudge( r, 1, $event )" @keydown.down.prevent="nudge( r, -1, $event )"><span class="pixline-panel__unit" x-text="r.unit"></span></label>
 			<template x-if="r.track">
-				<input class="pixline-panel__range" type="range" :min="r.min ?? 0" :max="r.max ?? 100" :step="r.step === 'any' ? 0.01 : r.step" :value="'' === r.number || null == r.number ? ( r.rest ?? r.min ?? 0 ) : r.number" :aria-label="r.label" @input="follow( $event.target )" @change="setNumber( r, $event.target.value )">
+				<input class="pixline-panel__range" type="range" :min="r.min ?? 0" :max="r.max ?? 100" :step="r.step === 'any' ? 0.01 : r.step" :value="'' === r.number || null == r.number ? ( r.rest ?? ( '' !== ( r.placeholder ?? '' ) && isFinite( r.placeholder ) ? r.placeholder : null ) ?? r.min ?? 0 ) : r.number" :aria-label="r.label" @input="follow( $event.target )" @change="setNumber( r, $event.target.value )">
 			</template>
 		</div>
 	</template>
 	<template x-if="r.type === 'pair'">
 		<div class="pixline-panel__ctl">
-			<label class="pixline-panel__fld pixline-panel__fld--input"><input type="text" inputmode="decimal" :aria-label="r.a.label" :value="r.a.number ?? ''" @change="setNumber( r.a, $event.target.value )" @keydown.enter="$event.target.blur()"><span class="pixline-panel__unit">X</span></label>
-			<label class="pixline-panel__fld pixline-panel__fld--input"><input type="text" inputmode="decimal" :aria-label="r.b.label" :value="r.b.number ?? ''" @change="setNumber( r.b, $event.target.value )" @keydown.enter="$event.target.blur()"><span class="pixline-panel__unit">Y</span></label>
+			<label class="pixline-panel__fld pixline-panel__fld--input"><input type="text" inputmode="decimal" :aria-label="r.a.label" :value="r.a.number ?? ''" :placeholder="r.a.placeholder || ''" @change="setNumber( r.a, $event.target.value )" @keydown.enter="$event.target.blur()"><span class="pixline-panel__unit">X</span></label>
+			<label class="pixline-panel__fld pixline-panel__fld--input"><input type="text" inputmode="decimal" :aria-label="r.b.label" :value="r.b.number ?? ''" :placeholder="r.b.placeholder || ''" @change="setNumber( r.b, $event.target.value )" @keydown.enter="$event.target.blur()"><span class="pixline-panel__unit">Y</span></label>
 		</div>
 	</template>
 	<template x-if="r.type === 'select' && r.anim">
@@ -125,7 +125,7 @@ export function FIELD() {
 		<div class="pixline-panel__ctl pixline-panel__ctl--end"><button type="button" class="pixline-panel__switch" role="switch" :aria-checked="r.on" :aria-label="r.label" @click="set( r, r.on ? '' : r.yes )"><i></i></button></div>
 	</template>
 	<template x-if="r.type === 'text'">
-		<div class="pixline-panel__ctl"><label class="pixline-panel__fld pixline-panel__fld--input"><input type="text" :aria-label="r.label" :value="r.value ?? ''" :placeholder="r.control.placeholder || ''" @change="set( r, $event.target.value )" @keydown.enter="$event.target.blur()"></label></div>
+		<div class="pixline-panel__ctl"><label class="pixline-panel__fld pixline-panel__fld--input"><input type="text" :aria-label="r.label" :value="r.value ?? ''" :placeholder="r.placeholder || ''" @change="set( r, $event.target.value )" @keydown.enter="$event.target.blur()"></label></div>
 	</template>
 	<template x-if="r.type === 'color'">
 		<div class="pixline-panel__ctl"><div class="pixline-panel__color">

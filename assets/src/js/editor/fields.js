@@ -18,7 +18,7 @@
  */
 import { __ } from '../lib/i18n.js';
 import { controlsOf, get, optionsOf, visible } from './elementor.js';
-import { fieldFor, rowHidden } from './registry.js';
+import { fieldFor, placeholderFor, rowHidden } from './registry.js';
 
 /** The panel's shorter words for some controls. */
 const LABELS = () => ( {
@@ -169,13 +169,21 @@ function tileOf( key ) {
 /** Selects whose options are motions: each shows its tile, and the list a search field. */
 const ANIMATED = [ 'pixline_effect' ];
 
+/** A number or text row's placeholder: the registered field's, else the control's. */
+function placeholderOf( container, name, control ) {
+	const def = placeholderFor( name, control );
+	const own = 'function' === typeof def ? def( container, name, control ) : def;
+	const text = undefined === own || null === own ? control.placeholder : own;
+	return undefined === text || null === text ? '' : String( text );
+}
+
 /** One row for a control, or null when it does not show. */
 function row( container, name ) {
 	const controls = controlsOf( container );
 	const control = controls[ name ];
 	if ( ! control || ! visible( container, name ) ) return null;
 	const ext = fieldFor( name, control );
-	const base = { name, label: label( control, name, ext ), value: get( container, name ), control, help: helpOf( control ) };
+	const base = { name, label: label( control, name, ext ), value: get( container, name ), control, help: helpOf( control ), placeholder: placeholderOf( container, name, control ) };
 
 	// A row type of its own (registerField).
 	if ( ext && 'function' === typeof ext.row ) {
