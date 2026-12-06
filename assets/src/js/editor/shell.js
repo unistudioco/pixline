@@ -106,6 +106,18 @@ export function createShell( root, hooks = {} ) {
 		root.style.setProperty( '--pixline-panel-width', state.width + 'px' );
 		document.body.style.setProperty( '--pixline-panel-dock-width', state.width + 'px' );
 		root.style.height = ! state.docked && state.height ? state.height + 'px' : '';
+		fit();
+	};
+
+	/**
+	 * A floating panel ends inside the window: its tallest is the room below
+	 * where it sits. The stylesheet's cap (the window less a margin) let a long
+	 * Add list run off the bottom from the panel's usual place, 80px down.
+	 * Docked, the stylesheet's own rule applies.
+	 */
+	const fit = () => {
+		const top = state.box ? state.box.y : 80;
+		root.style.maxHeight = state.docked ? '' : `calc(100vh - ${ Math.round( top + MARGIN ) }px)`;
 	};
 
 	/** Keep a floating panel wholly on screen. */
@@ -123,6 +135,7 @@ export function createShell( root, hooks = {} ) {
 		root.style.left = p.x + 'px';
 		root.style.top = p.y + 'px';
 		state.box = p;
+		fit();
 	};
 
 	const defaultX = () => window.innerWidth - state.width - 24;

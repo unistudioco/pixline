@@ -363,7 +363,12 @@ test( 'Edit: Add effect › Fade in adds an entrance, its editor opens, Remove t
 	await until( () => 'add' === Alpine.$data( document.querySelector( '.pixline-panel' ) ).view, 'the Add list' );
 	const groups = await page.evaluate( () => [ ...document.querySelectorAll( '.pixline-panel__group-head' ) ].map( ( n ) => n.textContent.trim() ) );
 	ok( [ 'Appear & leave', 'Loop', 'Interaction', 'Scroll' ].every( ( g ) => groups.includes( g ) ), 'the Add groups: ' + groups.join( ', ' ) );
-	eq( await addGroup( 'Sequence' ), [], 'a widget cannot be a Timeline: nothing to add under Sequence (Keyframes there is a dimmed Pro entry)' );
+	eq( await addGroup( 'Sequence' ), [ 'Timeline' ], 'a widget cannot be a Timeline: it is listed under Sequence (Keyframes there is a dimmed Pro entry)' );
+	const timelinePick = await page.evaluate( () => {
+		const b = [ ...document.querySelectorAll( '.pixline-panel__pick' ) ].find( ( n ) => 'Timeline' === n.textContent.trim() );
+		return b ? { disabled: b.disabled, why: b.title } : null;
+	} );
+	ok( timelinePick?.disabled && /^For Containers/.test( timelinePick.why ), 'dimmed, saying why (kind.elsewhere): ' + JSON.stringify( timelinePick ) );
 	await shot( 'panel-add', '.pixline-panel' );
 	await page.locator( '.pixline-panel__pick', { hasText: 'Fade in' } ).click();
 	await until( ( i ) => 'reveal' === elementor.getContainer( i ).settings.get( 'pixline_type' ) && 'fade' === elementor.getContainer( i ).settings.get( 'pixline_effect' ), 'the entrance written', PLAIN );
@@ -1146,7 +1151,7 @@ test( 'Pro teasers: crown, a short preview on request and a link — none when P
 		await openPanel( PLAIN );
 		await panel( 'd.go( "add" );' );
 		eq( await page.locator( '.pixline-panel__pick--pro' ).count(), 0, 'no teasers with Pro active' );
-		eq( ( await addList() ).map( ( g ) => g.head ), [ 'Appear & leave', 'Loop', 'Interaction', 'Scroll' ], 'only the free groups remain' );
+		eq( ( await addList() ).map( ( g ) => g.head ), [ 'Appear & leave', 'Loop', 'Sequence', 'Interaction', 'Scroll' ], 'only the free groups remain (Sequence for the dimmed Timeline: a widget is told it is for Containers)' );
 	} finally {
 		wp( 'option', 'delete', 'pixline_probe_hide_teasers' );
 	}

@@ -89,6 +89,7 @@ export function registerFreeKinds() {
 		// Containers only: a Timeline plays the elements inside it.
 		needs: ( c ) => 'container' === c.model?.get?.( 'elType' ),
 		needsText: __( 'Only a Container can be a Timeline', 'pixline-for-elementor' ),
+		elsewhere: ( c ) => ( 'container' === c?.model?.get?.( 'elType' ) ? '' : __( 'For Containers: a Timeline plays the elements inside one', 'pixline-for-elementor' ) ),
 	} );
 
 	registerEffectKind( 'loop', {
@@ -233,6 +234,16 @@ function drawNotes( c ) {
 const keyOf = ( kind, c ) => ( 'function' === typeof kind.key ? kind.key( c ) : kind.key );
 const onOf = ( kind, c ) => ( 'function' === typeof kind.on ? kind.on( c ) : ( kind.on || 'yes' ) );
 const valuesOf = ( v, c ) => ( 'function' === typeof v ? v( c ) : v ) || {};
+
+/**
+ * Why a kind the element has no controls for still shows, dimmed, in the Add
+ * list ('' when it does not show: either it applies here, or it gives no reason).
+ */
+export function elsewhere( c, id ) {
+	const kind = kindOf( id );
+	if ( ! c || ! kind || 'function' !== typeof kind.elsewhere || supports( c, id ) ) return '';
+	return String( kind.elsewhere( c ) || '' );
+}
 
 /** Whether the element has the kind's controls at all. */
 export function supports( c, id ) {

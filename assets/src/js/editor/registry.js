@@ -10,7 +10,7 @@
  *   registerEffectKind( id, def )      an effect the panel lists, adds, edits and removes
  *       def: { label, group, key, on, active( c ), icon( c ), name( c ), owns( name ),
  *              groups, notes( c ), needs( c ), needsText, playable, add, blockedBy( c ), pins( c ),
- *              after, listed }
+ *              elsewhere( c ), after, listed }
  *         key       the setting that turns it on (or ( c ) => key)
  *         on        the value written to add it ('yes' when not given; or ( c ) => value)
  *         active    whether it is on (else: key is 'yes' and its control shows)
@@ -22,7 +22,10 @@
  *         add       more values written when it is added (or ( c ) => values)
  *         blockedBy why it cannot be added next to what is on ('' when it can)
  *         pins      true when it pins the element (Sticky and the Mouse effects clash with it)
- *         after     the kind it is listed after (else last)
+ *         elsewhere on an element the kind does not apply to (no controls for it there):
+ *                   why, in a few words ("For Containers: …"). The Add list then shows
+ *                   it dimmed with that reason as its tooltip, instead of leaving it out
+ * *         after     the kind it is listed after (else last)
  *         listed    false: not offered in the Add list (only kept in the effects list)
  *       Registering an id that exists extends that kind: `owns` is added to its
  *       own, `groups` may be a function of the kind's groups, the rest replaces.

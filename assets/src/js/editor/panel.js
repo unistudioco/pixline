@@ -26,7 +26,7 @@ import { icon } from './icons.js';
 import { createShell } from './shell.js';
 import { watchEditorTheme } from './theme.js';
 import { controlsOf, dock, get, hasMotion, nameOf, replay, reveal, selected, timelineOf, write } from './elementor.js';
-import { add, blockedBy, canAdd, effectsOf, hasMotionSet, remove, supports, toggle } from './effects.js';
+import { add, blockedBy, canAdd, effectsOf, elsewhere, hasMotionSet, remove, supports, toggle } from './effects.js';
 import { groups, numberValue, rows } from './fields.js';
 import { setFolded } from './summary.js';
 import { clipboardApi } from './copy-paste.js';
@@ -389,8 +389,14 @@ function component() {
 			const groups = addList().map( ( g ) => ( {
 				id: g.id,
 				head: g.head,
-				items: g.items.filter( ( e ) => supports( c, e.kind ) ).map( ( e, i ) => {
+				items: g.items.filter( ( e ) => supports( c, e.kind ) || elsewhere( c, e.kind ) ).map( ( e, i ) => {
 					const kind = kindOf( e.kind );
+					// For another kind of element (a Container's effect on a
+					// widget): dimmed, with why.
+					const away = elsewhere( c, e.kind );
+					if ( away ) {
+						return { key: g.id + i, entry: e, label: e.label || kind.label, icon: e.icon || kind.icon( c ), disabled: true, why: away };
+					}
 					const has = effectsOf( c ).some( ( x ) => x.id === e.kind && ! x.off );
 					const clash = blockedBy( c, e.kind, e );
 					// An Appear can be swapped for another while one is on.

@@ -13,6 +13,31 @@
 /** The tip, once per panel. */
 export const TIP = '<div id="pixline-panel-tip" class="pixline-panel__tip" role="tooltip" x-show="helpOn" x-text="helpText" :style="{ left: helpX + \'px\', top: helpY + \'px\' }"></div>';
 
+/**
+ * Where a tip of `w` × `h` px goes for the box `r`: under it, centred (or from
+ * its left edge, `align: 'left'`), kept 8px inside the window; above it when
+ * the window has no room below (the last rows of a long list).
+ */
+export function placeTip( r, w, h, align = 'center' ) {
+	const left = 'left' === align ? r.left - 8 : r.left + r.width / 2 - w / 2;
+	const below = r.bottom + 6;
+	const above = r.top - 6 - h;
+	return {
+		x: Math.round( Math.max( 8, Math.min( left, window.innerWidth - w - 8 ) ) ),
+		y: Math.round( below + h > window.innerHeight - 8 && above >= 8 ? above : Math.max( 8, Math.min( below, window.innerHeight - h - 8 ) ) ),
+	};
+}
+
+/**
+ * The tip's size once it is shown. Asked right after `helpOn` turns true, the
+ * tip may still be hidden (x-show applies a moment later) and measure 0 × 0,
+ * which put it under the last rows, off screen: it is shown first.
+ */
+function sizeOf( tip ) {
+	if ( ! tip.offsetWidth ) tip.style.removeProperty( 'display' );
+	return [ tip.offsetWidth, tip.offsetHeight ];
+}
+
 /** The help state and methods, merged into the panel's component. */
 export function tipMixin() {
 	return {
@@ -27,6 +52,14 @@ export function tipMixin() {
 			this.helpX = Math.round( Math.max( 8, Math.min( r.left - 8, window.innerWidth - 248 ) ) );
 			this.helpY = Math.round( r.bottom + 6 );
 			this.helpOn = true;
+			// Once its size is known: inside the window, above the row when there is no room below.
+			this.$nextTick?.( () => {
+				const tip = document.getElementById( 'pixline-panel-tip' );
+				if ( ! tip ) return;
+				const at = placeTip( r, ...sizeOf( tip ), 'left' );
+				this.helpX = at.x;
+				this.helpY = at.y;
+			} );
 		},
 		hideHelp() {
 			this.helpOn = false;
@@ -63,11 +96,13 @@ export function watchTips( root, data, nextTick ) {
 			d.helpX = Math.round( r.left );
 			d.helpY = Math.round( r.bottom + 6 );
 			d.helpOn = true;
-			// Centred under what it names, once its width is known; never off screen.
+			// Centred under what it names, once its size is known; never off
+			// screen: above it when there is no room below.
 			nextTick( () => {
 				const tip = root.querySelector( '#pixline-panel-tip' );
-				const w = tip ? tip.offsetWidth : 0;
-				d.helpX = Math.round( Math.max( 8, Math.min( r.left + r.width / 2 - w / 2, window.innerWidth - w - 8 ) ) );
+				const at = placeTip( r, ...( tip ? sizeOf( tip ) : [ 0, 0 ] ) );
+				d.helpX = at.x;
+				d.helpY = at.y;
 			} );
 		}, delay );
 	};
