@@ -296,7 +296,15 @@ function component() {
 			this.query = '';
 			this.teaser = '';
 			// Not $nextTick / $root: open() calls this from outside Alpine.
-			A.nextTick( () => root?.querySelector( '.pixline-panel__search input, .pixline-panel__body button, .pixline-panel__body select' )?.focus?.() );
+			// A focus the panel moves itself shows no tip (tooltip.js): the
+			// first tile's name popped up each time a view opened.
+			A.nextTick( () => {
+				const first = root?.querySelector( '.pixline-panel__search input, .pixline-panel__body button, .pixline-panel__body select' );
+				if ( ! first?.focus ) return;
+				root.dataset.pixlineQuietFocus = '1';
+				first.focus();
+				delete root.dataset.pixlineQuietFocus;
+			} );
 		},
 		close() {
 			shell.close();

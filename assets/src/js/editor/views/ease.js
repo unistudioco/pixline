@@ -216,6 +216,8 @@ export function easeMixin( env ) {
 				return;
 			}
 			write( c(), this.restoreTime( { [ this.ease ]: value } ) );
+			// Drawn again now, not on the settings' next frame.
+			this.rev++;
 			this.easeTab = isSpring( value ) ? 'spring' : 'curve';
 			this.ride();
 			this.showEdit();

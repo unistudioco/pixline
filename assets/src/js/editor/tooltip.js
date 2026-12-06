@@ -120,6 +120,8 @@ export function watchTips( root, data, nextTick ) {
 		if ( el && ! el.contains( event.relatedTarget ) ) hideTip();
 	} );
 	root.addEventListener( 'focusin', ( event ) => {
+		// Not for a focus the panel moved itself (a view opening): only a person's.
+		if ( root.dataset.pixlineQuietFocus ) return;
 		const el = event.target.closest?.( '[title], [data-pixline-tip]' );
 		if ( el && root.contains( el ) && el.matches( ':focus-visible' ) ) showTip( el, 250 );
 	} );

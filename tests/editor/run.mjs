@@ -400,6 +400,43 @@ test( 'Edit: a typed Duration is written to the element', async () => {
 	await shot( 'panel-edit', '.pixline-panel' );
 } );
 
+test( 'Open: a view opening shows no tooltip for the button it focuses; Tab still does', async () => {
+	// The panel focuses a view's first button; after a key press that focus is
+	// :focus-visible, and the first tile's name popped up (owner, 2026-12-06).
+	await page.evaluate( () => window.pixline.panel.go( 'list' ) );
+	await page.keyboard.press( 'Shift' );
+	await openPanel( HEAD, 'appear' );
+	await page.waitForTimeout( 700 );
+	const focus = await page.evaluate( () => {
+		const a = document.activeElement;
+		return { body: !! a?.closest?.( '.pixline-panel__body' ), visible: !! a?.matches?.( ':focus-visible' ) };
+	} );
+	eq( focus, { body: true, visible: true }, 'the view focused its first control, as :focus-visible' );
+	const shown = () => page.evaluate( () => {
+		const tip = document.getElementById( 'pixline-panel-tip' );
+		return !! tip && 'none' !== getComputedStyle( tip ).display && !! tip.textContent.trim();
+	} );
+	ok( ! await shown(), 'no tooltip for the focus the panel moved' );
+	// The same quiet focus on a named button (Pro's first tile has a name).
+	await page.evaluate( () => {
+		const root = document.querySelector( '.pixline-panel' );
+		const named = root.querySelector( '.pixline-panel__head [title], .pixline-panel__head [data-pixline-tip]' );
+		root.dataset.pixlineQuietFocus = '1';
+		named.focus();
+		delete root.dataset.pixlineQuietFocus;
+	} );
+	await page.waitForTimeout( 500 );
+	ok( ! await shown(), 'no tooltip for a named button the panel focused' );
+	await page.evaluate( () => document.querySelector( '.pixline-panel__body button, .pixline-panel__body select, .pixline-panel__body input' )?.focus() );
+	// A person's Shift+Tab: back to the head's named buttons, whose tip shows.
+	for ( let i = 0; i < 6 && ! await shown(); i++ ) {
+		await page.keyboard.press( 'Shift+Tab' );
+		await page.waitForTimeout( 400 );
+	}
+	ok( await shown(), 'Tab onto a named button shows its tooltip' );
+	await page.evaluate( () => window.pixline.panel.go( 'list' ) );
+} );
+
 test( 'Edit: a slider writes a plain value; the element takes the next write too', async () => {
 	// Elementor's slider value carries `sizes: []`. Copied from the panel's
 	// Alpine state it was a proxy that structuredClone() refused, and every
@@ -455,6 +492,7 @@ test( 'Edit: the easing view draws the chosen curve, read-only, and picks by nam
 	await curve.click();
 	await page.locator( '.pixline-panel__menu .pixline-panel__opt-text:text-is("Overshoot")' ).click();
 	await until( ( i ) => 'overshoot' === elementor.getContainer( i ).settings.get( 'pixline_ease' ), 'Overshoot written', HEAD );
+	await page.waitForFunction( ( was ) => document.querySelector( '.pixline-panel__graph-curve' )?.getAttribute( 'd' ) !== was, before, { timeout: 3000 } ).catch( () => {} );
 	const after = await page.locator( '.pixline-panel__graph-curve' ).getAttribute( 'd' );
 	ok( after !== before, 'the picture follows the easing' );
 	await page.locator( '.pixline-panel__tabs [role="tab"]', { hasText: 'Spring' } ).click();
