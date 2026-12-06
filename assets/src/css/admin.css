@@ -106,6 +106,9 @@
 .pixline-admin .pixline-switch input:checked + .pixline-switch__track::after { transform: translateX( 16px ); }
 .pixline-admin .pixline-switch input:focus-visible + .pixline-switch__track { outline: 2px solid var(--pixline-admin-accent); outline-offset: 2px; }
 [dir="rtl"] .pixline-admin .pixline-switch input:checked + .pixline-switch__track::after { transform: translateX( -16px ); }
+/* Deleting data is destructive: that switch is on in the danger colour. */
+.pixline-admin #pixline-delete_data:checked + .pixline-switch__track { background: var(--pixline-admin-danger); }
+.pixline-admin #pixline-delete_data:focus-visible + .pixline-switch__track { outline-color: var(--pixline-admin-danger); }
 
 /* Buttons. */
 .pixline-admin .pixline-admin-wrap .pixline-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-height: 0; padding: 0 13px; margin: 0; border-radius: var(--pixline-admin-r-field); border: 0; background: var(--pixline-admin-field); color: var(--pixline-admin-fg); font: 500 13px/1 var(--pixline-admin-font-head); white-space: nowrap; text-decoration: none; cursor: pointer; }
