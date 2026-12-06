@@ -377,6 +377,13 @@ test( 'Edit: Add effect › Fade in adds an entrance, its editor opens, Remove t
 	eq( await effectNames( [] ), [], 'gone from the list' );
 	await undo();
 	await until( ( i ) => 'reveal' === elementor.getContainer( i ).settings.get( 'pixline_type' ), 'one undo brings it back', PLAIN );
+	// Taken off from outside the list while its editor is open (Elementor's panel,
+	// undo, a paste): the panel goes back to the list, not to a half editor (Q-106 bug 1).
+	await panel( 'd.edit( "appear" );' );
+	eq( await view(), 'edit', 'its editor is open again' );
+	await setSettings( PLAIN, { pixline_type: '' } );
+	await until( () => 'list' === Alpine.$data( document.querySelector( '.pixline-panel' ) ).view, 'back to the list when the effect goes away outside the panel' );
+	eq( await effectNames( [] ), [], 'and the list is empty' );
 } );
 
 test( 'Edit: a typed Duration is written to the element', async () => {

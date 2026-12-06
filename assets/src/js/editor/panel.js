@@ -273,6 +273,11 @@ function component() {
 					this.rev++;
 					const now = selected();
 					this.element = nameOf( now );
+					// The edited effect went away from outside the list (undo, Elementor's
+					// panel, a paste): its editor would show only the rows with no condition.
+					// Back to the list, as refresh() does on another element.
+					const editingGone = this.editing && ! effectsOf( now ).some( ( e ) => e.id === this.editing );
+					if ( editingGone && ( [ 'edit', 'pop' ].includes( this.view ) || ( 'ease' === this.view && ! this.easeOwner ) ) ) this.view = 'list';
 					allViews().forEach( ( [ , def ] ) => def.onChange?.call( this, now ) );
 					// An editor's notes read the canvas, which Elementor draws again a moment later.
 					if ( 'edit' === this.view && kindOf( this.editing )?.notes ) {
