@@ -50,6 +50,8 @@ function lanesWidth( map ) {
  * end to end. The label shows how much, when the mark is wide enough.
  */
 function drawOverlaps() {
+	// A mode's rows (a section's scroll animations) do not follow one another.
+	if ( modeDef() ) return;
 	let prev = null;
 
 	Object.keys( ui.rows ).forEach( ( id ) => {
@@ -417,7 +419,8 @@ export function facts() {
 		box.appendChild( span );
 	};
 
-	if ( row.in ) {
+	// A mode's rows (a section's scroll animations) are not entrances: their parts say what they are.
+	if ( row.in && ! modeDef() ) {
 		box.appendChild( el( 'span', '', { text: entranceOf( entry.container, row ) } ) );
 		part( __( 'In', 'pixline-for-elementor' ), lab( row.in[ 0 ] ) + ' → ' + lab( row.in[ 1 ] ) );
 		const ease = setting( entry.container, 'pixline_ease' ) || '';
