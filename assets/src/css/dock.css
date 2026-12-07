@@ -1704,3 +1704,30 @@ button.pixline-dock__name:hover {
     pointer-events: none;
     z-index: 1;
 }
+
+/* ── The dock's tooltip: the Motion panel's (tips.js) ────────────────── */
+
+.pixline-dock-tip {
+    position: fixed;
+    z-index: 100000;
+    max-width: 240px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: #111214;
+    color: #e8eaed;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    font-family: var(--e-a-font-family, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.45;
+    pointer-events: none;
+}
+
+.pixline-dock-tip[hidden] {
+    display: none;
+}
+
+.pixline-dock-tip[data-theme="light"] {
+    background: #1f2124;
+    color: #ffffff;
+}

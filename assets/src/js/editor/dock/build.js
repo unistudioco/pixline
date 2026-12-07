@@ -32,6 +32,7 @@ import { startRange, toggleRange } from './range.js';
 import { activeOf, barFor, changed, partList, toolList } from './registry.js';
 import { NAMES_MAX, NAMES_MIN, PPS_MAX, PPS_MIN, SPEEDS, hooks, save, snapped, state, step, ui } from './state.js';
 import { el } from './util.js';
+import { watchDockTips } from './tips.js';
 
 function button( cls, label, content ) {
 	const b = el( 'button', cls, { type: 'button', 'aria-label': label, title: label } );
@@ -163,6 +164,8 @@ export function mount() {
 
 	preview.appendChild( build() );
 	watchEditorTheme( ( theme ) => ui.root.setAttribute( 'data-theme', theme ) );
+	// The panel's tooltip, not the browser's.
+	watchDockTips( ui.root );
 	reflectTools();
 	applyMode();
 	return true;

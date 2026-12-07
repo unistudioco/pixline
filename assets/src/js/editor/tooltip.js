@@ -112,6 +112,12 @@ export function watchTips( root, data, nextTick ) {
 		if ( d ) d.helpOn = false;
 	};
 	root.addEventListener( 'pointerover', ( event ) => {
+		// A row's label cut short by its column: the whole of it in the tip.
+		const label = event.target.closest?.( '.pixline-panel__label' );
+		if ( label && root.contains( label ) && ! label.querySelector( '[title], [data-pixline-tip]' ) ) {
+			if ( label.scrollWidth > label.clientWidth + 1 ) label.dataset.pixlineTip = label.textContent.trim();
+			else delete label.dataset.pixlineTip;
+		}
 		const el = event.target.closest?.( '[title], [data-pixline-tip]' );
 		if ( el && root.contains( el ) ) showTip( el, 450 );
 	} );

@@ -2891,7 +2891,7 @@ test( 'Dock: SVG Draw is a bar on its element’s row — beside the In, alone o
 			grips: bar.querySelectorAll( '.pixline-dock__grip' ).length,
 			name: bar.querySelector( '.pixline-dock__bar-name' )?.textContent || '',
 			icon: !! bar.querySelector( '.pixline-dock__bar-name svg path' ),
-			title: bar.title,
+			title: bar.title || bar.dataset.pixlineTip || '', // The dock's tip may have taken it over (dock/tips.js).
 			ease: !! bar.querySelector( '.pixline-dock__bar-ease' ),
 			bg: getComputedStyle( bar ).backgroundColor,
 		};
