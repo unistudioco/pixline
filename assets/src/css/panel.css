@@ -765,6 +765,29 @@ body.elementor-navigator-docked .pixline-panel.is-docked {
 	flex: 1 1 0;
 }
 
+/*
+ * A block row (a field's `block: true`): the label on its own line, then the
+ * control the whole width: a slider's track first, the full width less its
+ * 64px number, as Elementor lays out its own sliders.
+ */
+.pixline-panel__row--block {
+	flex-wrap: wrap;
+	row-gap: 8px;
+}
+
+.pixline-panel__row--block > .pixline-panel__label {
+	flex: 0 0 100%;
+}
+
+.pixline-panel__row--block > .pixline-panel__ctl {
+	flex: 1 1 100%;
+	gap: 12px;
+}
+
+.pixline-panel__row--block .pixline-panel__range {
+	order: -1;
+}
+
 .pixline-panel .pixline-panel__range::-webkit-slider-runnable-track {
 	height: 3px;
 	border-radius: 2px;

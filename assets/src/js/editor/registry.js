@@ -44,6 +44,8 @@
  *                              preset's own value in an empty field); else the control's.
  *                              A def with only a placeholder changes nothing else of the row.
  *       A name starting with '@' is a row with no control (row() returns it or null).
+ *       A row with `block: true` puts its label on a line of its own and its
+ *       control the whole width under it (a slider's track first).
  *   registerRoute( prefix, { set( c, name, value ), setNumber( c, name, value ) } )
  *                                     writes for rows named `prefix…` (rows with no control)
  *   registerEase( owner, { value( c ), set( c, key, value ), duration( c ), css( c, value ) } )

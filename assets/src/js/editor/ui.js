@@ -159,7 +159,7 @@ export function FIELD() {
 export function ROWS( source ) {
 	return `
 	<template x-for="r in ${ source }" :key="r.name">
-		<div class="pixline-panel__row" :class="{ 'pixline-panel__row--pair': r.type === 'pair' }">
+		<div class="pixline-panel__row" :class="{ 'pixline-panel__row--pair': r.type === 'pair', 'pixline-panel__row--block': !! r.block }">
 			<span class="pixline-panel__label"><span x-text="r.label"></span><template x-if="r.help"><button type="button" class="pixline-panel__help" :aria-label="${ q( __( 'About', 'pixline-for-elementor' ) + ' ' ) } + r.label" aria-describedby="pixline-panel-tip" @mouseenter="showHelp( $event, r.help )" @mouseleave="hideHelp()" @focus="showHelp( $event, r.help )" @blur="hideHelp()">?</button></template></span>
 			${ FIELD() }
 		</div>
